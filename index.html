@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¡Corre, gatita!</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(#aee6ff 0 67%, #85cf70 67%);
+    }
+
+    .nubes { position: fixed; inset: 0; pointer-events: none; opacity: .8; }
+    .nubes::before, .nubes::after {
+      content: "☁";
+      position: absolute;
+      color: white;
+      font-size: 11rem;
+    }
+    .nubes::before { top: 4%; left: 8%; }
+    .nubes::after { top: 18%; right: 7%; font-size: 8rem; }
+
+    .panel {
+      z-index: 1;
+      text-align: center;
+      padding: 2rem;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, .78);
+      box-shadow: 0 12px 30px rgba(31, 86, 122, .25);
+    }
+
+    h1 { margin: 0 0 1rem; color: #513c70; }
+    p { color: #51445d; }
+
+    button {
+      width: 130px;
+      height: 130px;
+      border: 0;
+      border-radius: 50%;
+      padding: 18px;
+      cursor: pointer;
+      background: #ff8ca6;
+      box-shadow: 0 6px 0 #c95773, 0 10px 18px rgba(99, 40, 65, .25);
+      transition: transform .15s, filter .15s;
+    }
+    button:hover { transform: translateY(-4px) scale(1.04); filter: brightness(1.08); }
+    button:active { transform: translateY(3px); box-shadow: 0 2px 0 #c95773; }
+    button img { width: 100%; height: 100%; object-fit: contain; }
+
+    #gatita {
+      position: fixed;
+      bottom: 8vh;
+      left: -260px;
+      z-index: 2;
+      width: min(220px, 38vw);
+      pointer-events: none;
+      display: none;
+    }
+
+    #gatita.correr {
+      display: block;
+      animation: correr 5s linear forwards, saltitos .28s ease-in-out infinite alternate;
+    }
+
+    @keyframes correr {
+      from { left: -260px; }
+      to { left: calc(100vw + 260px); }
+    }
+
+    @keyframes saltitos { to { margin-bottom: 14px; } }
+  </style>
+</head>
+<body>
+  <div class="nubes" aria-hidden="true"></div>
+  <main class="panel">
+    <h1>¡Haz correr a la gatita!</h1>
+    <p>Presiona la huellita para empezar.</p>
+    <button id="botonHuella" type="button" aria-label="Hacer correr a la gatita">
+      <img src="img/huella.png" alt="Huella" />
+    </button>
+  </main>
+
+  <img id="gatita" src="img/gatita.png" alt="Una gatita corriendo" />
+
+  <script>
+    const boton = document.getElementById('botonHuella');
+    const gatita = document.getElementById('gatita');
+    const fotogramas = ['img/gatita.png', 'img/gatita1.png'];
+    let cambioDePatas;
+
+    fotogramas.forEach((ruta) => {
+      const imagen = new Image();
+      imagen.src = ruta;
+    });
+
+    boton.addEventListener('click', () => {
+      clearInterval(cambioDePatas);
+      gatita.classList.remove('correr');
+      gatita.src = fotogramas[0];
+      void gatita.offsetWidth; // reinicia la animación en cada clic
+      gatita.classList.add('correr');
+
+      let fotogramaActual = 0;
+      cambioDePatas = setInterval(() => {
+        fotogramaActual = 1 - fotogramaActual;
+        gatita.src = fotogramas[fotogramaActual];
+      }, 140);
+    });
+
+    gatita.addEventListener('animationend', (evento) => {
+      if (evento.animationName === 'correr') clearInterval(cambioDePatas);
+    });
+  </script>
+</body>
+</html>
